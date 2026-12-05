@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  font-family: "Avenir Next", Avenir, system-ui, sans-serif;
+  color: #192823;
+  background: #f8f8f4;
+  --green: #145d45;
+  --rule: #d5ddd3;
+  --muted: #495b52;
+  --soft: #eaf1e9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+.wrap { width: min(58rem, calc(100% - 2.5rem)); margin-inline: auto; }
+.site-header { border-bottom: 1px solid var(--rule); }
+.site-header nav, .nav-links, .resources { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.35rem; }
+.site-header nav { justify-content: space-between; padding-block: 1rem; }
+.brand { font-weight: 800; text-decoration: none; }
+.nav-links a { text-underline-offset: .2em; }
+.hero { text-align: center; padding-block: clamp(3rem, 8vw, 6rem); }
+.hero h1 { margin: 0; font-size: clamp(2.7rem, 8vw, 5.5rem); letter-spacing: -.07em; line-height: 1; }
+.hero span, .resources a { color: var(--green); }
+.subtitle { font-size: clamp(1.1rem, 3vw, 1.6rem); }
+.byline, .note { color: var(--muted); line-height: 1.6; }
+.resources { justify-content: center; margin-top: 1.5rem; gap: .65rem; }
+.resources > * { padding: .5rem 1rem; border: 1px solid var(--rule); border-radius: .4rem; }
+section { border-top: 1px solid var(--rule); padding-block: 1.8rem 2.2rem; scroll-margin-top: 1rem; }
+section h2 { margin-top: 0; font-size: clamp(1.6rem, 4vw, 2.35rem); letter-spacing: -.035em; }
+.placeholder, pre { color: var(--muted); background: var(--soft); border-radius: .55rem; padding: 1rem; }
+.placeholder { min-height: 9rem; display: grid; place-items: center; text-align: center; border: 1px dashed #92ab9b; }
+.placeholder.feature { min-height: clamp(12rem, 33vw, 21rem); }
+.placeholder.figure { min-height: clamp(9rem, 23vw, 15rem); }
+.demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.demo-grid article { padding: .9rem; border: 1px solid var(--rule); border-radius: .7rem; }
+.demo-grid article p { margin-bottom: 0; }
+img, video { display: block; max-width: 100%; height: auto; }
+pre { overflow: auto; }
+@media (max-width: 34rem) { .demo-grid { grid-template-columns: 1fr; } }
