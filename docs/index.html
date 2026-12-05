@@ -1,101 +1,1071 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
   <meta charset="utf-8">
+  <meta name="description" content="A4D: Functional Latent Spaces for Affordance Reasoning.">
+  <meta name="keywords" content="robotics, affordance reasoning, planning, multimodal foundation models">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A4DInteract</title>
-  <link rel="stylesheet" href="static/css/index.css">
+  <title>What Objects Enable, Not What They Are: Functional Latent Spaces for Affordance Reasoning</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+
+  <style>
+    .anonymous-note {
+      margin-top: 0.75rem;
+      color: #666;
+    }
+
+    .placeholder-button {
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .paper-figure {
+      border-radius: 12px;
+      width: 100%;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .link-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .link-card .icon {
+      color: #4A90E2;
+      margin-bottom: 10px;
+    }
+
+    .link-card .card-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .link-card .button.is-link {
+      background-color: #4A90E2;
+      border: none;
+    }
+
+    .link-card .button.is-link:hover {
+      background-color: #357ABD;
+    }
+
+    /* ---- interactive demo ---- */
+    #trydemo .preset-group { margin-bottom: 0.75rem; }
+    #trydemo .preset-label {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.03em;
+      text-transform: uppercase; color: #7a7a7a; margin-bottom: 0.4rem;
+    }
+    #trydemo .preset-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    #trydemo .preset-card {
+      display: flex; align-items: center; gap: 0.65rem; font: inherit; text-align: left;
+      padding: 0.4rem 0.85rem 0.4rem 0.4rem;
+      border: 1px solid #dcdcdc; border-radius: 12px; background: #fff;
+      cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    #trydemo .preset-card:hover {
+      border-color: #4A90E2; transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(74,144,226,0.18);
+    }
+    #trydemo .preset-card.active {
+      border-color: #4A90E2; box-shadow: 0 0 0 2px rgba(74,144,226,0.35);
+    }
+    #trydemo .preset-card img {
+      width: 42px; height: 42px; object-fit: cover; border-radius: 8px; flex: 0 0 auto;
+    }
+    #trydemo .pc-txt { display: flex; flex-direction: column; line-height: 1.25; }
+    #trydemo .pc-obj { font-size: 0.92rem; font-weight: 600; color: #333; text-transform: capitalize; }
+    #trydemo .pc-aff { font-size: 0.8rem; color: #888; }
+    #trydemo .preset-group.lowconf .preset-card { border-left: 3px solid #e8a33d; }
+    #trydemo .preset-group.lowconf .pc-aff { color: #c07d1e; }
+    #trydemo .stage {
+      display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;
+      background: #fff; border-radius: 14px; padding: 1.25rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    #trydemo .stage img {
+      width: 240px; height: 240px; object-fit: cover; border-radius: 10px; flex: 0 0 auto;
+    }
+    #trydemo .readout { flex: 1 1 300px; min-width: 260px; }
+    #trydemo .query { font-size: 1.05rem; color: #555; margin-bottom: 0.35rem; }
+    #trydemo .verdict { font-size: 1.7rem; font-weight: 700; margin-bottom: 0.75rem; }
+    #trydemo .verdict .yes { color: #1a9850; }
+    #trydemo .verdict .no  { color: #b0413e; }
+    #trydemo .bar-row { margin-bottom: 0.55rem; }
+    #trydemo .bar-row .lab { font-size: 0.82rem; color: #666; margin-bottom: 0.15rem; }
+    #trydemo .bar { height: 12px; border-radius: 6px; background: #ececec; overflow: hidden; }
+    #trydemo .bar > span { display: block; height: 100%; border-radius: 6px; }
+    #trydemo .conf-hi > span { background: #1a9850; }
+    #trydemo .conf-lo > span { background: #e8a33d; }
+    #trydemo .axis .a { background: #4A90E2; }
+    #trydemo .axis .b { background: #d98b89; }
+    #trydemo .note {
+      margin-top: 0.75rem; font-size: 0.88rem; color: #666;
+      border-left: 3px solid #e8a33d; padding-left: 0.7rem;
+    }
+    #trydemo .note.ok { border-left-color: #1a9850; }
+
+    #trydemo .explore-head {
+      text-align: center; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #9a9a9a; margin: 1.75rem 0 1rem;
+      border-top: 1px solid #e5e5e5; padding-top: 1.25rem;
+    }
+    #trydemo .controls {
+      display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: flex-end;
+      margin-bottom: 1.25rem;
+    }
+    #trydemo .field-wrap { display: flex; flex-direction: column; gap: 0.3rem; }
+    #trydemo .field-wrap label {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+      text-transform: uppercase; color: #7a7a7a;
+    }
+    #trydemo select {
+      appearance: none; -webkit-appearance: none; -moz-appearance: none;
+      background-color: #fff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23888' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 0.7rem;
+      border: 1px solid #d0d0d0; border-radius: 8px; color: #333;
+      padding: 0.5rem 2rem 0.5rem 0.8rem; font-size: 0.95rem; cursor: pointer; min-width: 190px;
+    }
+    #trydemo select:focus { outline: none; border-color: #4A90E2; }
+    #trydemo .run-btn {
+      background: #4A90E2; color: #fff; border: none; border-radius: 8px;
+      padding: 0.55rem 1.5rem; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    #trydemo .run-btn:hover { background: #357ABD; }
+    #trydemo .run-btn:disabled { background: #b9c9d9; cursor: default; }
+
+    #trydemo .hint { color: #999; font-size: 0.95rem; line-height: 1.5; }
+    #trydemo .pipeline, #trydemo .result { display: none; }
+    #trydemo .stage[data-mode="running"] .pipeline { display: block; }
+    #trydemo .stage[data-mode="done"] .result { display: block; }
+    #trydemo .stage[data-mode="running"] .hint,
+    #trydemo .stage[data-mode="done"] .hint { display: none; }
+
+    #trydemo .pipe-step {
+      display: flex; align-items: center; gap: 0.65rem; font-size: 0.9rem;
+      color: #bbb; padding: 0.34rem 0; transition: color 0.2s ease;
+    }
+    #trydemo .pipe-step .ic {
+      width: 15px; height: 15px; border-radius: 50%; flex: 0 0 auto;
+      border: 2px solid #ddd; box-sizing: border-box; position: relative;
+    }
+    #trydemo .pipe-step.active { color: #4A90E2; }
+    #trydemo .pipe-step.active .ic {
+      border-color: #4A90E2; border-right-color: transparent;
+      animation: trydemo-spin 0.6s linear infinite;
+    }
+    #trydemo .pipe-step.done { color: #444; }
+    #trydemo .pipe-step.done .ic { border-color: #1a9850; background: #1a9850; animation: none; }
+    #trydemo .pipe-step.done .ic::after {
+      content: ""; position: absolute; left: 3px; top: 0px;
+      width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    @keyframes trydemo-spin { to { transform: rotate(360deg); } }
+
+    #trydemo .result { animation: trydemo-fade 0.45s ease; }
+    @keyframes trydemo-fade {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: none; }
+    }
+    #trydemo .bar > span { transition: width 0.65s cubic-bezier(.2,.7,.2,1); }
+    #trydemo .pr-bar > span { transition: width 0.5s cubic-bezier(.2,.7,.2,1); }
+
+    #trydemo .profile {
+      margin-top: 1.25rem; background: #fff; border-radius: 14px; padding: 1.25rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    #trydemo .profile-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.85rem; }
+    #trydemo .profile-row {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.3rem 0.4rem;
+      border-radius: 6px; cursor: pointer;
+    }
+    #trydemo .profile-row:hover { background: #f4f8fd; }
+    #trydemo .profile-row.sel { background: #eaf2fc; }
+    #trydemo .pr-lab { flex: 0 0 96px; font-size: 0.88rem; }
+    #trydemo .pr-bar { flex: 1 1 auto; height: 10px; border-radius: 5px; background: #ececec; overflow: hidden; }
+    #trydemo .pr-bar > span { display: block; height: 100%; border-radius: 5px; }
+    #trydemo .pr-bar > span.y { background: #1a9850; }
+    #trydemo .pr-bar > span.n { background: #d8b0af; }
+    #trydemo .pr-val { flex: 0 0 76px; text-align: right; font-size: 0.8rem; color: #777; }
+
+    /* ---- dataset viewer ---- */
+    #datasetviewer .dv-intro a { color: #4A90E2; }
+
+    #datasetviewer .dv-stage {
+      display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap;
+      background: #fff; border-radius: 14px; padding: 1.25rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    #datasetviewer .dv-slide {
+      position: relative; flex: 0 0 auto; width: 240px; height: 240px;
+      border-radius: 10px; overflow: hidden; background: #f4f4f4; outline: none;
+    }
+    #datasetviewer .dv-slide img {
+      width: 100%; height: 100%; object-fit: contain; background: #f4f4f4; display: block;
+    }
+    #datasetviewer .dv-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: rgba(0,0,0,0.45); color: #fff; font-size: 1rem; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: background 0.15s ease;
+    }
+    #datasetviewer .dv-nav:hover { background: rgba(0,0,0,0.7); }
+    #datasetviewer .dv-nav.dv-prev { left: 7px; }
+    #datasetviewer .dv-nav.dv-next { right: 7px; }
+
+    #datasetviewer .dv-scrub {
+      display: flex; align-items: center; gap: 0.9rem; margin-top: 1rem;
+    }
+    #datasetviewer .dv-count {
+      flex: 0 0 auto; font-size: 0.82rem; color: #888; white-space: nowrap; min-width: 84px;
+    }
+    #datasetviewer .dv-hint {
+      flex: 0 0 auto; font-size: 0.75rem; color: #bbb;
+    }
+    #datasetviewer input[type="range"] {
+      flex: 1 1 auto; -webkit-appearance: none; appearance: none;
+      height: 5px; border-radius: 3px; background: #ececec; outline: none; cursor: pointer;
+    }
+    #datasetviewer input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: #4A90E2; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #4A90E2;
+    }
+    #datasetviewer input[type="range"]::-moz-range-thumb {
+      width: 16px; height: 16px; border-radius: 50%; background: #4A90E2;
+      cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #4A90E2;
+    }
+
+    #datasetviewer .dv-readout { flex: 1 1 300px; min-width: 260px; animation: trydemo-fade 0.3s ease; }
+    #datasetviewer .dv-obj-name { font-size: 1.4rem; font-weight: 700; text-transform: capitalize; margin-bottom: 0.1rem; }
+    #datasetviewer .dv-sub {
+      font-size: 0.78rem; color: #999; text-transform: uppercase; letter-spacing: 0.04em;
+      margin-bottom: 0.9rem;
+    }
+    #datasetviewer .dv-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.34rem 0; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem;
+    }
+    #datasetviewer .dv-row:last-child { border-bottom: none; }
+    #datasetviewer .dv-row .dv-aff { color: #444; text-transform: capitalize; }
+    #datasetviewer .dv-row.discovered .dv-aff::after {
+      content: "new"; font-size: 0.58rem; font-weight: 700; color: #fff; background: #4A90E2;
+      border-radius: 4px; padding: 0.08rem 0.32rem; margin-left: 0.45rem; vertical-align: middle;
+    }
+    #datasetviewer .dv-pill {
+      font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; flex: 0 0 auto;
+    }
+    #datasetviewer .dv-pill.yes { background: #e6f4ea; color: #1a9850; }
+    #datasetviewer .dv-pill.no { background: #fbeceb; color: #b0413e; }
+    #datasetviewer .dv-pill.na { background: #f2f2f2; color: #999; font-style: italic; font-weight: 500; }
+  </style>
 </head>
+
 <body>
-  <header class="site-header">
-    <nav class="wrap" aria-label="On this page">
-      <a class="brand" href="#top">A4DInteract</a>
-      <div class="nav-links">
-        <a href="#abstract">Abstract</a>
-        <a href="#method">Method</a>
-        <a href="#demos">Demos</a>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">What Objects Enable, Not What They Are: Functional Latent Spaces for Affordance Reasoning</h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://rohan-siva.github.io/">Rohan Siva</a><sup>1,*</sup>,</span>
+            <span class="author-block"><a href="https://neel1302.github.io/">Neel P. Bhatt</a><sup>1,2,*</sup>,</span>
+            <span class="author-block"><a href="https://yunhaoyang234.github.io/">Yunhao Yang</a><sup>1,2,*</sup>,</span>
+            <span class="author-block"><a href="https://www.linkedin.com/in/seoyoung-lee-8b4036177/">Seoyoung Lee</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://www.linkedin.com/in/nishant-gadde/">Nishant Gadde</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://www.linkedin.com/in/christian-ellis-research/">Christian Ellis</a><sup>1,2</sup>,</span>
+            <span class="author-block"><a href="https://www.linkedin.com/in/alvaro-velasquez-b14963246/">Alvaro Velasquez</a><sup>2,3</sup>,</span>
+            <span class="author-block"><a href="https://express.adobe.com/page/CAdrFMJ9QeI2y/">Zhangyang Wang</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://www.ae.utexas.edu/people/faculty/faculty-directory/topcu">Ufuk Topcu</a><sup>1,2</sup></span>
+          </div>
+
+          <div class="is-size-6 publication-authors">
+            <span class="author-block"><sup>1</sup>The University of Texas at Austin</span>
+            <span class="author-block"><sup>2</sup>Neurosymbolic Intelligence</span>
+            <span class="author-block"><sup>3</sup>University of Colorado Boulder</span>
+          </div>
+
+          <div class="is-size-6 publication-authors anonymous-note">
+            <span class="author-block"><sup>*</sup>Equal Contribution</span>
+          </div>
+
+         <div class="column has-text-centered">
+        <div class="publication-links">
+
+          <span class="link-block">
+            <a href="https://arxiv.org/abs/2606.05533" class="external-link button is-normal is-rounded is-dark">
+              <span class="icon">
+                <i class="ai ai-arxiv"></i>
+              </span>
+              <span>arXiv</span>
+            </a>
+          </span>
+
+          <span class="link-block">
+            <a href="https://github.com/a4dance-reasoning/a4dance-reasoning.github.io" class="external-link button is-normal is-rounded is-dark">
+              <span class="icon">
+                <i class="fab fa-github"></i>
+              </span>
+              <span>Code</span>
+            </a>
+          </span>
+
+          <span class="link-block">
+            <a href="https://huggingface.co/datasets/rohansiva/A4D-dataset" class="external-link button is-normal is-rounded is-dark">
+              <span class="icon">
+                <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" alt="Hugging Face" style="height: 1em; vertical-align: middle;">
+              </span>
+              <span>Dataset</span>
+            </a>
+          </span>
+
+          <span class="link-block">
+            <a href="https://huggingface.co/rohansiva/A4D-Checkpoint" class="external-link button is-normal is-rounded is-dark">
+              <span class="icon">
+                <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" alt="Hugging Face" style="height: 1em; vertical-align: middle;">
+              </span>
+              <span>Model Checkpoint</span>
+            </a>
+          </span>
+
+          <span class="link-block">
+            <a href="https://github.com/a4dance-reasoning/a4dance-reasoning.github.io/blob/main/classification_uncertainty.ipynb" class="external-link button is-normal is-rounded is-dark">
+              <span class="icon">
+                <i class="fas fa-play"></i>
+              </span>
+              <span>Demo</span>
+            </a>
+          </span>
+      
+        </div>
+      
+        <!-- Full demo video -->
+        <div style="margin-top: 2rem;">
+          <video controls muted playsinline preload="none"
+                 poster="./static/videos/A4D_Demo_poster.jpg"
+                 style="width:100%; max-width:1000px; border-radius:12px;">
+            <source src="./static/videos/A4D_Demo_Video.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <p class="is-size-7 has-text-centered mt-2">Full demo video: method overview and real-robot deployment on manipulation and navigation tasks.</p>
+        </div>
+
       </div>
-    </nav>
-  </header>
 
-  <main class="wrap" id="top">
-    <header class="hero">
-      <h1>A4D<span>Interact</span></h1>
-      <p class="subtitle">[Paper title or project subtitle]</p>
-      <p class="byline">[Author names] · [Affiliations]</p>
-      <!-- Replace each span with a link once its destination is ready. -->
-      <div class="resources" aria-label="Project resources">
-        <span>Paper</span>
-        <span>Code</span>
-        <span>Dataset</span>
+        </div>
       </div>
-    </header>
+    </div>
+  </div>
+</section>
 
-    <section aria-labelledby="overview-title">
-      <h2 id="overview-title">Project overview</h2>
-      <!-- Replace with a video element using static/videos/your-clip.mp4. -->
-      <p class="placeholder feature">[Add overview video or teaser figure]</p>
-      <p class="note">[Add a one-sentence project summary]</p>
-    </section>
-
-    <section id="abstract" aria-labelledby="abstract-title">
-      <h2 id="abstract-title">Abstract</h2>
-      <p class="note">[Paste your approved abstract here.]</p>
-    </section>
-
-    <section id="try-a4d" aria-labelledby="try-a4d-title">
-      <h2 id="try-a4d-title">Try A4D</h2>
-      <p class="placeholder figure">[Add interactive demo]</p>
-      <p class="note">[Add instructions and example inputs.]</p>
-    </section>
-
-    <section id="method" aria-labelledby="method-title">
-      <h2 id="method-title">Framework</h2>
-      <!-- Replace with an img element using static/images/your-figure.png. -->
-      <p class="placeholder figure">[Add framework diagram]</p>
-      <p class="note">[Add a short explanation of the framework.]</p>
-    </section>
-
-    <section id="demos" aria-labelledby="demos-title">
-      <h2 id="demos-title">Demonstrations</h2>
-      <div class="demo-grid">
-        <!-- Duplicate or remove demo blocks to match the clips you add. -->
-        <article>
-          <div class="placeholder">[Add demo video]</div>
-          <h3>[Demo title]</h3>
-          <p class="note">[Add a short caption.]</p>
-        </article>
-        <article>
-          <div class="placeholder">[Add demo video]</div>
-          <h3>[Demo title]</h3>
-          <p class="note">[Add a short caption.]</p>
-        </article>
+<section class="hero is-small">
+  <div class="hero-body" style="padding-top: 1.25rem; padding-bottom: 1.25rem;">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <p class="is-size-5">
+            <b>TLDR:</b> <b>A4D reasons about what objects <em>enable</em>, not what they <em>are</em></b>,
+            mapping visual observations into a functional latent space built from affordance axes
+            like <em>movable</em> &harr; <em>fixed</em>, and discovering new affordances
+            when the existing ones are insufficient.
+          </p>
+        </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <section aria-labelledby="results-title">
-      <h2 id="results-title">Results</h2>
-      <p class="note">[Add approved results or a results figure.]</p>
-    </section>
+<section class="hero is-small is-light">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Existing robot planning systems rely on appearance-based reasoning, where visual observations are encoded into latent spaces organized around object appearances (e.g., recognizing a "cart" based on how it looks). However, planning requires reasoning about task-relevant functionalities of objects (e.g., whether an object is "movable"), which appearance-based latent spaces do not capture. As a result, existing approaches struggle to generalize to novel robot-object interactions.
+            </p>
 
-    <section id="dataset" aria-labelledby="dataset-title">
-      <h2 id="dataset-title">Browse the Dataset</h2>
-      <p class="placeholder figure">[Add dataset browser or sample gallery]</p>
-      <p class="note">[Add a short dataset description and public link.]</p>
-    </section>
+            <p>
+              We address this limited generalizability through affordance reasoning, enabling planning based on task-relevant object functionalities instead of appearance alone. We introduce <b>A4D</b>, which maps visual observations into a shared <b>functional latent space</b> structured around affordances (e.g., "movable"). By projecting visual observations into this functional latent space and measuring their proximity to affordances, A4D <em>infers</em> functionalities relevant to the observed object.
+            </p>
 
-    <section id="related-links" aria-labelledby="related-links-title">
-      <h2 id="related-links-title">Related Links</h2>
-      <ul class="note">
-        <li>[Add related project link.]</li>
-        <li>[Add supporting resource link.]</li>
-      </ul>
-    </section>
+            <p>
+              Furthermore, we introduce an affordance <b>discovery</b> mechanism that expands the latent space to handle unseen scenarios where existing affordances are insufficient. A4D uses proximity in the functional latent space to quantify uncertainty in affordance inference and selectively triggers affordance discovery. We evaluate A4D across several planning tasks involving diverse and unseen affordances. A4D achieves <b>94% inference accuracy</b> on existing affordances outperforming state-of-the-art approaches by over 15% points, improves new-affordance inference accuracy from <b>70% to over 90%</b> with fewer than 10% of the original training data, and enables <b>100x faster</b> inference.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section aria-labelledby="citation-title">
-      <h2 id="citation-title">Citation</h2>
-      <pre><code>[Add BibTeX when available.]</code></pre>
-    </section>
-  </main>
+<section class="section" id="trydemo">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+
+        <h2 class="title is-3 has-text-centered">Try A4D</h2>
+        <p class="has-text-centered content mb-5">
+          Every result below is the fine-tuned model run on a real image: it projects the image
+          onto each <b>affordance axis</b> and calibrates the projection into a <b>confidence score</b>.
+          Start from a highlight, or pick any object and affordance yourself.
+        </p>
+
+        <div class="preset-group">
+          <div class="preset-label">Highlights: confident &amp; decisive</div>
+          <div id="chips-confident" class="preset-grid"></div>
+        </div>
+        <div class="preset-group lowconf">
+          <div class="preset-label">Highlights: low confidence, A4D defers to a VLM</div>
+          <div id="chips-lowconf" class="preset-grid"></div>
+        </div>
+
+        <div class="explore-head">Run it yourself</div>
+
+        <div class="controls">
+          <div class="field-wrap">
+            <label for="demo-obj-sel">Object</label>
+            <select id="demo-obj-sel"></select>
+          </div>
+          <div class="field-wrap">
+            <label for="demo-aff-sel">Affordance</label>
+            <select id="demo-aff-sel"></select>
+          </div>
+          <button class="run-btn" id="demo-run">Run A4D</button>
+        </div>
+
+        <div class="stage" id="demo-stage" data-mode="ready">
+          <img id="demo-img" alt="">
+          <div class="readout">
+            <div class="hint" id="demo-hint">
+              A4D encodes the image with the fine-tuned CLIP encoder, projects it onto the
+              chosen affordance axis, and calibrates the projection margin into a confidence
+              score. Pick an object and an affordance, then hit <b>Run A4D</b>.
+            </div>
+
+            <div class="pipeline" id="demo-pipeline"></div>
+
+            <div class="result" id="demo-result">
+              <div class="query" id="demo-query"></div>
+              <div class="verdict" id="demo-verdict"></div>
+
+              <div class="bar-row">
+                <div class="lab">Calibrated confidence: <b id="demo-conf-val"></b></div>
+                <div class="bar" id="demo-conf-bar"><span></span></div>
+              </div>
+
+              <div class="bar-row axis">
+                <div class="lab">Similarity to <b id="demo-aff-name"></b></div>
+                <div class="bar"><span class="a" id="demo-sim-aff"></span></div>
+              </div>
+              <div class="bar-row axis">
+                <div class="lab">Similarity to <b id="demo-ant-name"></b></div>
+                <div class="bar"><span class="b" id="demo-sim-ant"></span></div>
+              </div>
+
+              <div class="note" id="demo-note"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile" id="demo-profile" hidden>
+          <div class="profile-title">What this <span id="prof-obj"></span> enables: all eight affordances</div>
+          <div id="prof-rows"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var CONF_THRESHOLD = 0.7;
+  var el = function (id) { return document.getElementById(id); };
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+
+  fetch('./static/demo/results.json').then(function (r) { return r.json(); }).then(function (data) {
+    var AFFS = data.affordances.slice().sort();
+    var byImage = {};
+    data.items.forEach(function (it) { byImage[it.image] = it; });
+
+    var objSel = el('demo-obj-sel');
+    var affSel = el('demo-aff-sel');
+    var stage = el('demo-stage');
+    var runBtn = el('demo-run');
+    var running = false;
+
+    var simScale = function (s) { return Math.max(6, Math.min(100, (s - 0.16) / 0.11 * 100)); };
+
+    function findPreset(image, aff) {
+      var hit = null;
+      ['confident', 'lowconf'].forEach(function (g) {
+        data.presets[g].forEach(function (p) {
+          if (p.image === image && p.affordance === aff) hit = p;
+        });
+      });
+      return hit;
+    }
+
+    // ---- populate dropdowns ----
+    data.items.slice().sort(function (a, b) {
+      return a.object.localeCompare(b.object);
+    }).forEach(function (it) {
+      var o = document.createElement('option');
+      o.value = it.image; o.textContent = cap(it.object);
+      objSel.appendChild(o);
+    });
+    AFFS.forEach(function (a) {
+      var o = document.createElement('option');
+      o.value = a; o.textContent = a;
+      affSel.appendChild(o);
+    });
+    objSel.value = data.presets.confident[0].image;
+    affSel.value = data.presets.confident[0].affordance;
+
+    // ---- profile panel ----
+    function renderProfile(item) {
+      el('prof-obj').textContent = item.object;
+      var rows = AFFS.map(function (a) { return { a: a, r: item.results[a] }; })
+        .sort(function (x, y) {
+          if (x.r.pred !== y.r.pred) return y.r.pred - x.r.pred;
+          return x.r.pred === 1 ? y.r.conf - x.r.conf : x.r.conf - y.r.conf;
+        });
+      el('prof-rows').innerHTML = rows.map(function (o) {
+        var yes = o.r.pred === 1;
+        var w = Math.max(6, Math.round(o.r.conf * 100));
+        return '<div class="profile-row' + (o.a === affSel.value ? ' sel' : '') +
+          '" data-aff="' + o.a + '">' +
+          '<span class="pr-lab">' + o.a + '</span>' +
+          '<span class="pr-bar"><span class="' + (yes ? 'y' : 'n') + '" style="width:0%" data-w="' + w + '"></span></span>' +
+          '<span class="pr-val">' + (yes ? 'yes' : 'no') + ' · ' + Math.round(o.r.conf * 100) + '%</span>' +
+          '</div>';
+      }).join('');
+      setTimeout(function () {
+        el('prof-rows').querySelectorAll('.pr-bar > span').forEach(function (s) {
+          s.style.width = s.dataset.w + '%';
+        });
+      }, 60);
+      Array.prototype.forEach.call(el('prof-rows').children, function (row) {
+        row.onclick = function () {
+          if (running) return;
+          affSel.value = row.dataset.aff;
+          run();
+        };
+      });
+    }
+
+    // ---- staged "generation" ----
+    function runPipeline(aff, ant) {
+      var steps = [
+        'Encoding the image with the fine-tuned CLIP vision encoder',
+        'Projecting the embedding onto the “' + aff + '” ↔ “' + ant + '” axis',
+        'Scoring similarity to “' + aff + '” against similarity to “' + ant + '”',
+        'Calibrating the projection margin into confidence (isotonic regression)'
+      ];
+      var durs = [430, 560, 450, 520];
+      var pl = el('demo-pipeline');
+      pl.innerHTML = steps.map(function (s, i) {
+        return '<div class="pipe-step" data-i="' + i + '"><span class="ic"></span><span>' + s + '</span></div>';
+      }).join('');
+      var nodes = pl.querySelectorAll('.pipe-step');
+      return new Promise(function (resolve) {
+        var i = 0;
+        (function tick() {
+          if (i > 0) { nodes[i - 1].classList.remove('active'); nodes[i - 1].classList.add('done'); }
+          if (i >= nodes.length) { setTimeout(resolve, 160); return; }
+          nodes[i].classList.add('active');
+          setTimeout(tick, durs[i++]);
+        })();
+      });
+    }
+
+    function reveal() {
+      var image = objSel.value, aff = affSel.value;
+      var item = byImage[image];
+      var r = item.results[aff];
+      var ant = data.antonyms[aff];
+
+      el('demo-query').textContent = 'Is this ' + item.object + ' “' + aff + '”?';
+      el('demo-verdict').innerHTML = r.pred === 1
+        ? '<span class="yes">Yes</span>' : '<span class="no">No</span>';
+
+      var pct = Math.round(r.conf * 100);
+      el('demo-conf-val').textContent = pct + '%';
+      var cb = el('demo-conf-bar');
+      cb.className = 'bar ' + (r.conf >= CONF_THRESHOLD ? 'conf-hi' : 'conf-lo');
+
+      el('demo-aff-name').textContent = '“' + aff + '”';
+      el('demo-ant-name').textContent = '“' + ant + '”';
+
+      var preset = findPreset(image, aff);
+      var note = el('demo-note');
+      if (r.conf >= CONF_THRESHOLD) {
+        note.className = 'note ok';
+        note.textContent = (preset ? preset.blurb + ' ' : '') + 'Confidence is high, so A4D acts on this directly.';
+      } else {
+        note.className = 'note';
+        note.textContent = (preset ? preset.blurb + ' ' : '') +
+          'The projection sits near the decision boundary, so calibrated confidence stays low and A4D routes the call to a VLM rather than committing.';
+      }
+
+      var cbSpan = cb.firstElementChild;
+      var sa = el('demo-sim-aff'), sb = el('demo-sim-ant');
+      cbSpan.style.width = sa.style.width = sb.style.width = '0%';
+      setTimeout(function () {
+        cbSpan.style.width = pct + '%';
+        sa.style.width = simScale(r.sim_aff) + '%';
+        sb.style.width = simScale(r.sim_ant) + '%';
+      }, 60);
+
+      renderProfile(item);
+      el('demo-profile').hidden = false;
+
+      document.querySelectorAll('#trydemo .preset-card').forEach(function (c) {
+        c.classList.toggle('active', c.dataset.key === image + '|' + aff);
+      });
+    }
+
+    function syncImage() {
+      var image = objSel.value;
+      el('demo-img').src = './static/demo/img/' + image;
+      el('demo-img').alt = byImage[image].object;
+    }
+
+    function setReady() {
+      syncImage();
+      stage.dataset.mode = 'ready';
+      el('demo-profile').hidden = true;
+      document.querySelectorAll('#trydemo .preset-card').forEach(function (c) {
+        c.classList.toggle('active', c.dataset.key === objSel.value + '|' + affSel.value);
+      });
+    }
+
+    function run() {
+      if (running) return;
+      running = true;
+      runBtn.disabled = true;
+      runBtn.textContent = 'Running…';
+      syncImage();
+      el('demo-profile').hidden = true;
+      stage.dataset.mode = 'running';
+      var aff = affSel.value;
+      runPipeline(aff, data.antonyms[aff]).then(function () {
+        stage.dataset.mode = 'done';
+        reveal();
+        running = false;
+        runBtn.disabled = false;
+        runBtn.textContent = 'Run A4D';
+      });
+    }
+
+    objSel.addEventListener('change', setReady);
+    affSel.addEventListener('change', setReady);
+    runBtn.addEventListener('click', run);
+
+    // ---- highlight cards ----
+    function addChips(containerId, list) {
+      var c = el(containerId);
+      list.forEach(function (p) {
+        var b = document.createElement('button');
+        b.className = 'preset-card';
+        b.dataset.key = p.image + '|' + p.affordance;
+        b.innerHTML =
+          '<img src="./static/demo/img/' + p.image + '" alt="" loading="lazy">' +
+          '<span class="pc-txt">' +
+            '<span class="pc-obj">' + p.object + '</span>' +
+            '<span class="pc-aff">' + p.affordance + '?</span>' +
+          '</span>';
+        b.onclick = function () {
+          if (running) return;
+          objSel.value = p.image;
+          affSel.value = p.affordance;
+          run();
+        };
+        c.appendChild(b);
+      });
+    }
+    addChips('chips-confident', data.presets.confident);
+    addChips('chips-lowconf', data.presets.lowconf);
+
+    setReady();
+  }).catch(function () {
+    var s = el('trydemo');
+    if (s) s.style.display = 'none';
+  });
+})();
+</script>
+
+<section class="section" id="framework">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+
+        <h2 class="title is-3 has-text-centered">Framework Overview</h2>
+        <p class="has-text-centered content mb-5">
+          A4D maps observations into a latent space built around what objects <em>enable</em>,
+          rather than how they look, and expands that space on its own when it runs into
+          something new.
+        </p>
+
+        <div class="content">
+          <ul>
+            <li>
+              Appearance-based latent spaces capture how an object <em>looks</em>, not what it
+              <b>enables</b>, and whether something is "movable" has little to do with its shape or color.
+            </li>
+            <li>
+              We introduce <b>A4D</b>: visual observations and affordance descriptions are mapped
+              into a shared <b>functional latent space</b>, built from affordance axes like
+              <em>movable</em> &harr; <em>fixed</em>.
+            </li>
+            <li>
+              Projection proximity onto each axis is calibrated into an <b>uncertainty estimate</b>,
+              so A4D knows when it doesn't know.
+            </li>
+            <li>
+              When uncertainty is high or existing affordances fall short, A4D triggers
+              <b>affordance discovery</b>: a VLM proposes and labels new affordances
+              (e.g., <em>"traversable"</em>), which fold back into the latent space through
+              offline learning.
+            </li>
+          </ul>
+        </div>
+
+        <figure class="image mt-6">
+          <img src="./static/images/framework_build.gif"
+               alt="A4D generation and discovery pipeline building up step by step"
+               class="paper-figure">
+        </figure>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section is-light" id="demos">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+
+        <h2 class="title is-3 has-text-centered">Demonstrations</h2>
+        <p class="has-text-centered content mb-5">
+          Four clips below pair the external view with the on-robot view for each task shown in
+          the video above, followed by the qualitative results.
+        </p>
+
+        <div class="has-text-centered mb-6">
+          <video autoplay muted loop playsinline preload="metadata"
+                 style="width:100%; max-width:1000px; aspect-ratio:1422/400; background:#000; border-radius:12px;">
+            <source src="./static/videos/clips/task_arm_left.mp4" type="video/mp4">
+          </video>
+          <p class="is-size-7 mt-2 mb-4">
+            Manipulation: <em>“place the strawberry in the can.”</em> External view (left) and on-robot view (right).
+          </p>
+          <video autoplay muted loop playsinline preload="metadata"
+                 style="width:100%; max-width:1000px; aspect-ratio:1422/400; background:#000; border-radius:12px;">
+            <source src="./static/videos/clips/task_arm_right.mp4" type="video/mp4">
+          </video>
+          <p class="is-size-7 mt-2 mb-4">
+            Manipulation: <em>“stack the cube and orange on the book.”</em> External view (left) and on-robot view (right); the green tag is A4D's live affordance inference.
+          </p>
+          <video autoplay muted loop playsinline preload="metadata"
+                 style="width:100%; max-width:1000px; aspect-ratio:1422/400; background:#000; border-radius:12px;">
+            <source src="./static/videos/clips/task_dog_left.mp4" type="video/mp4">
+          </video>
+          <p class="is-size-7 mt-2 mb-4">
+            Navigation: <em>“go to the far end of the hallway.”</em> External view (left) and on-robot view (right). A4D infers the blocking cart is <em>movable</em> and clears the path.
+          </p>
+          <video autoplay muted loop playsinline preload="metadata"
+                 style="width:100%; max-width:1000px; aspect-ratio:1422/400; background:#000; border-radius:12px;">
+            <source src="./static/videos/clips/task_dog_right.mp4" type="video/mp4">
+          </video>
+          <p class="is-size-7 mt-2">
+            Navigation: a second hallway run. External view (left) and on-robot view (right).
+          </p>
+        </div>
+
+        <h3 class="title is-4 has-text-centered mt-6">Cross-Scenario Decision Making</h3>
+        <p class="has-text-centered content mb-4">
+          <em>The same framework picks the right object, or the right new affordance, whatever the scenario calls for.</em>
+        </p>
+
+        <figure class="image">
+          <img src="./static/images/qualitative_demos.png"
+               alt="Qualitative demonstrations"
+               class="paper-figure">
+        </figure>
+
+        <div class="content has-text-justified mt-4">
+          <p>
+            <b>Cross-Scenario Decision Making.</b>
+            A4D performs affordance-based decision making across diverse scenarios.
+            In the first example, the planner selects the cart as the most movable object
+            for the task. In the second example, existing affordances are insufficient,
+            triggering uncertainty-guided affordance discovery and introducing a new
+            traversable affordance to successfully complete the task.
+          </p>
+        </div>
+
+        <h3 class="title is-4 has-text-centered mt-6">Cross-Platform Transfer</h3>
+        <p class="has-text-centered content mb-4">
+          <em>The same affordance pipeline, unmodified, running on a different robot entirely.</em>
+        </p>
+
+        <figure class="image">
+          <img src="./static/images/tabletop_demo.png"
+               alt="Robot arm deployment"
+               class="paper-figure">
+        </figure>
+
+        <div class="content has-text-justified mt-4">
+          <p>
+            <b>Cross-Platform Transfer.</b>
+            A4D transfers across robot platforms and domains. The same affordance
+            generation, inference, and discovery framework is deployed on a tabletop robot
+            arm, demonstrating that affordance reasoning is not tied to a specific robot
+            platform. By conditioning generation and labeling on platform-specific
+            capabilities, A4D adapts affordance predictions to new robots and tasks
+            without modifying the underlying framework.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="datasetviewer">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+
+        <h2 class="title is-3 has-text-centered">Browse the Dataset</h2>
+        <p class="has-text-centered content mb-5 dv-intro">
+          A look at the raw, human-verified affordance labels A4D trains and calibrates on:
+          <b>ground truth, not model predictions</b>. These objects are separate from the ones
+          in <a href="#trydemo">Try A4D</a> above. Each image carries all ten affordances;
+          <em>pushable</em> and <em>traversable</em> were added later through affordance
+          discovery, so a handful of labels here fill in our best judgment where the discovery
+          pass didn't reach that object.
+        </p>
+
+        <div class="dv-stage">
+          <div class="dv-slide" id="dv-slide" tabindex="0">
+            <button class="dv-nav dv-prev" id="dv-prev" aria-label="Previous object">&#10094;</button>
+            <img id="dv-img" alt="">
+            <button class="dv-nav dv-next" id="dv-next" aria-label="Next object">&#10095;</button>
+          </div>
+          <div class="dv-readout">
+            <div class="dv-obj-name" id="dv-obj-name"></div>
+            <div class="dv-sub">Ground-truth affordance labels</div>
+            <div id="dv-rows"></div>
+          </div>
+        </div>
+
+        <div class="dv-scrub">
+          <span class="dv-count" id="dv-count"></span>
+          <input type="range" id="dv-slider" min="0" max="0" value="0" step="1" aria-label="Browse objects">
+          <span class="dv-hint">&larr; &rarr; keys</span>
+        </div>
+
+        <p class="has-text-centered mt-5">
+          <a class="button is-link is-rounded" target="_blank" rel="noopener noreferrer"
+             href="https://huggingface.co/datasets/rohansiva/A4D-dataset">
+            <span>View Full Dataset on Hugging Face</span>
+          </a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var DISCOVERED = ['pushable', 'traversable'];
+
+  fetch('./static/dataset/preview.json').then(function (r) { return r.json(); }).then(function (data) {
+    var AFFS = data.affordances;
+    var items = data.items;
+    var n = items.length;
+    var slider = el('dv-slider');
+    slider.max = n - 1;
+    var idx = 0;
+
+    function show(i) {
+      idx = ((i % n) + n) % n;
+      var it = items[idx];
+      el('dv-img').src = './static/dataset/img/' + it.image;
+      el('dv-img').alt = it.object;
+      el('dv-obj-name').textContent = it.object;
+      el('dv-count').textContent = 'Object ' + (idx + 1) + ' / ' + n;
+      slider.value = idx;
+      el('dv-rows').innerHTML = AFFS.map(function (a) {
+        var v = it.labels[a];
+        var cls = v === null ? 'na' : (v === 1 ? 'yes' : 'no');
+        var txt = v === null ? 'not annotated' : (v === 1 ? 'yes' : 'no');
+        var rowCls = 'dv-row' + (DISCOVERED.indexOf(a) >= 0 ? ' discovered' : '');
+        return '<div class="' + rowCls + '"><span class="dv-aff">' + a + '</span>' +
+          '<span class="dv-pill ' + cls + '">' + txt + '</span></div>';
+      }).join('');
+    }
+
+    el('dv-prev').onclick = function () { show(idx - 1); };
+    el('dv-next').onclick = function () { show(idx + 1); };
+    slider.addEventListener('input', function () { show(+slider.value); });
+    el('dv-slide').addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { show(idx - 1); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { show(idx + 1); e.preventDefault(); }
+    });
+
+    // preload the rest so prev/next feels instant
+    items.forEach(function (it) { new Image().src = './static/dataset/img/' + it.image; });
+
+    show(0);
+  }).catch(function () {
+    var s = el('datasetviewer');
+    if (s) s.style.display = 'none';
+  });
+})();
+</script>
+
+<section class="hero is-small is-light">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-full-width">
+        <h2 class="title is-3 has-text-centered">Related Links</h2>
+
+        <div class="columns is-multiline is-centered">
+
+          <div class="column is-6">
+            <div class="card link-card">
+              <div class="card-content has-text-centered">
+                <span class="icon is-large">
+                  <i class="fas fa-lightbulb fa-2x"></i>
+                </span>
+                <h3 class="title is-5">Affordance Generation</h3>
+                <p class="mb-4">Open-vocabulary affordance discovery with a VLM.</p>
+                <a target="_blank" rel="noopener noreferrer"
+                  href="https://github.com/a4dance-reasoning/a4dance-reasoning.github.io/blob/main/affordance_generation.ipynb"
+                  class="button is-link is-rounded">View Notebook</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="column is-6">
+            <div class="card link-card">
+              <div class="card-content has-text-centered">
+                <span class="icon is-large">
+                  <i class="fas fa-gauge-high fa-2x"></i>
+                </span>
+                <h3 class="title is-5">Classification &amp; Uncertainty</h3>
+                <p class="mb-4">CLIP-based affordance classification with calibrated uncertainty.</p>
+                <a target="_blank" rel="noopener noreferrer"
+                  href="https://github.com/a4dance-reasoning/a4dance-reasoning.github.io/blob/main/classification_uncertainty.ipynb"
+                  class="button is-link is-rounded">View Notebook</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="column is-6">
+            <div class="card link-card">
+              <div class="card-content has-text-centered">
+                <span class="icon is-large">
+                  <i class="fas fa-image fa-2x"></i>
+                </span>
+                <h3 class="title is-5">OpenCLIP</h3>
+                <p class="mb-4">The vision-language backbone fine-tuned for affordance inference.</p>
+                <a target="_blank" rel="noopener noreferrer"
+                  href="https://github.com/mlfoundations/open_clip"
+                  class="button is-link is-rounded">Explore Repository</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="column is-6">
+            <div class="card link-card">
+              <div class="card-content has-text-centered">
+                <span class="icon is-large">
+                  <i class="fas fa-database fa-2x"></i>
+                </span>
+                <h3 class="title is-5">A4D Dataset</h3>
+                <p class="mb-4">552 labeled images across 29 object classes and 10 affordances.</p>
+                <a target="_blank" rel="noopener noreferrer"
+                  href="https://huggingface.co/datasets/rohansiva/A4D-dataset"
+                  class="button is-link is-rounded">View Dataset</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code><span style="color: red;">@inproceedings</span>{<span style="color: purple;">siva2026objectsenablearefunctional</span>,
+            title={What Objects Enable, Not What They Are: Functional Latent Spaces for Affordance Reasoning},
+            author={Rohan Siva and Neel P. Bhatt and Yunhao Yang and Seoyoung Lee and Nishant Gadde and Christian Ellis and Alvaro Velasquez and Zhangyang Wang and Ufuk Topcu},
+            year={2026},
+            booktitle={Proceedings of the Tenth Conference on Robot Learning},
+            address={Austin, TX, USA},
+            publisher={PMLR},
+      }</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            Website template adapted from the Nerfies project page.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
 </body>
 </html>
